@@ -1,0 +1,16 @@
+spring:
+  application:
+    name: fashion-backend
+  datasource:
+    url: jdbc:postgresql://localhost:5433/fashion_platform
+    username: postgres
+    password: password
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: true
+  flyway:
+    enabled: true
+
+server:
+  port: 8081
