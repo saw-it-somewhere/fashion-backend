@@ -40,6 +40,9 @@ public class User {
     @Builder.Default
     private Boolean hasCompletedOnboarding = false;
 
+    @Column(name = "avatar_url")
+    private String avatarUrl;
+
     @CreationTimestamp
     @Column(name = "created_at", updatable = false)
     private LocalDateTime createdAt;
