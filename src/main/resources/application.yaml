@@ -22,3 +22,8 @@ application:
       expiration: 900000 # 15 دقيقة (بالملي ثانية) للـ Access Token
       refresh-token:
         expiration: 604800000 # 7 أيام (بالملي ثانية) للـ Refresh Token
+ai:
+  service:
+    enabled: false
+    url: http://localhost:8000
+    timeout-seconds: 5
