@@ -19,17 +19,18 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
     Optional<Product> findByProductUrl(String productUrl);
 
     @Query("""
-            SELECT p FROM Product p
-            WHERE (:brand IS NULL OR LOWER(p.brand) = LOWER(:brand))
-              AND (:slot IS NULL OR UPPER(p.slot) = UPPER(:slot))
-              AND (:category IS NULL OR LOWER(p.category) = LOWER(:category))
-              AND (:gender IS NULL OR UPPER(p.gender) = UPPER(:gender))
-              AND (:inStock IS NULL OR p.inStock = :inStock)
-              AND (:minPrice IS NULL OR p.price >= :minPrice)
-              AND (:maxPrice IS NULL OR p.price <= :maxPrice)
-              AND (:search IS NULL OR LOWER(p.name) LIKE LOWER(CONCAT('%', :search, '%'))
-                   OR LOWER(p.description) LIKE LOWER(CONCAT('%', :search, '%')))
-            """)
+        SELECT p FROM Product p
+        WHERE (cast(:brand as String) IS NULL OR LOWER(p.brand) = LOWER(cast(:brand as String)))
+          AND (cast(:slot as String) IS NULL OR UPPER(p.slot) = UPPER(cast(:slot as String)))
+          AND (cast(:category as String) IS NULL OR LOWER(p.category) = LOWER(cast(:category as String)))
+          AND (cast(:gender as String) IS NULL OR UPPER(p.gender) = UPPER(cast(:gender as String)))
+          AND (:inStock IS NULL OR p.inStock = :inStock)
+          AND (:minPrice IS NULL OR p.price >= :minPrice)
+          AND (:maxPrice IS NULL OR p.price <= :maxPrice)
+          AND (cast(:search as String) IS NULL
+               OR LOWER(p.name) LIKE LOWER(CONCAT('%', cast(:search as String), '%'))
+               OR LOWER(p.description) LIKE LOWER(CONCAT('%', cast(:search as String), '%')))
+        """)
     Page<Product> searchProducts(
             @Param("brand") String brand,
             @Param("slot") String slot,
