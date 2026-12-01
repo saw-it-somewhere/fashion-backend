@@ -68,4 +68,65 @@ public class AiClientService {
             return null;
         }
     }
+
+    public float[] embedImageBytes(byte[] imageBytes, String filename) {
+        if (!enabled || imageBytes == null || imageBytes.length == 0) {
+            return null;
+        }
+        try {
+            org.springframework.core.io.ByteArrayResource resource =
+                    new org.springframework.core.io.ByteArrayResource(imageBytes) {
+                        @Override
+                        public String getFilename() {
+                            return filename != null ? filename : "query.jpg";
+                        }
+                    };
+            org.springframework.util.MultiValueMap<String, Object> body =
+                    new org.springframework.util.LinkedMultiValueMap<>();
+            body.add("file", resource);
+
+            Map<String, Object> response = restClient.post()
+                    .uri("/embed/image")
+                    .contentType(MediaType.MULTIPART_FORM_DATA)
+                    .body(body)
+                    .retrieve()
+                    .body(Map.class);
+            return extractEmbeddingVector(response);
+        }catch (Exception ex) {
+            log.warn("AI service /embed/image (file) failed: {}", ex.getMessage());
+            return null;
+        }
+    }
+
+    public float[] embedText(String queryText) {
+        if (!enabled || queryText == null || queryText.isBlank()) {
+            return null;
+        }
+        try {
+            Map<String, Object> response = restClient.post()
+                .uri("/embed/text")
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(Map.of("text", queryText))
+                .retrieve()
+                .body(Map.class);
+            return extractEmbeddingVector(response);
+        }catch (Exception ex) {
+            log.warn("AI service /embed/text failed for '{}': {}", queryText, ex.getMessage());
+            return null;
+        }
+    }
+
+    @SuppressWarnings("unchecked")
+    private float[] extractEmbeddingVector(Map<String, Object> response) {
+        if (response == null || !(response.get("embedding") instanceof List<?> rawList) || rawList.isEmpty()) {
+            return null;
+        }
+        float[] vector = new float[rawList.size()];
+
+        for (int i = 0; i < rawList.size(); i++) {
+            vector[i] = ((Number) rawList.get(i)).floatValue();
+        }
+        return vector;
+    }
+
 }

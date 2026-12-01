@@ -76,4 +76,22 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
             @Param("brand") String brand,
             Pageable pageable
     );
+
+    @Query(value = """
+        SELECT *
+        FROM products
+        WHERE image_embedding IS NOT NULL
+          AND (:slot IS NULL OR UPPER(slot) = UPPER(:slot))
+          AND (:gender IS NULL OR UPPER(gender) = UPPER(:gender))
+          AND (:maxPrice IS NULL OR price <= :maxPrice)
+        ORDER BY image_embedding <=> CAST(:vectorLiteral AS vector)
+        LIMIT :limit
+        """, nativeQuery = true)
+    List<Product> findByVectorSimilarity(
+            @Param("vectorLiteral") String vectorLiteral,
+            @Param("slot") String slot,
+            @Param("gender") String gender,
+            @Param("maxPrice") BigDecimal maxPrice,
+            @Param("limit") int limit
+    );
 }
